@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h2>AI 设置</h2>
+  <form method="post">
+    <input type="hidden" name="action" value="save" />
+    <div class="row">
+      <label><input type="checkbox" name="enabled" {% if cfg.enabled %}checked{% endif %} /> 启用 AI 解读</label>
+      <label>Provider</label>
+      <select name="provider" onchange="this.form.submit()">
+        {% for name in provider_names %}
+        <option value="{{ name }}" {% if name == selected_provider %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+      <label><input type="checkbox" name="provider_enabled" {% if provider_cfg.enabled %}checked{% endif %} /> 启用当前 Provider</label>
+    </div>
+    <div class="row">
+      <label>Prompt 模板</label>
+      <input type="text" name="prompt_template" value="{{ cfg.prompt_template or 'insight_v1' }}" />
+      <label>Model</label>
+      <input type="text" name="model" value="{{ provider_cfg.model or '' }}" />
+      <label>Base URL</label>
+      <input type="text" name="base_url" value="{{ provider_cfg.base_url or '' }}" style="min-width: 360px;" />
+    </div>
+    <div class="row">
+      <label>API Key 环境变量</label>
+      <input type="text" name="api_key_env" value="{{ provider_cfg.api_key_env or '' }}" />
+      <label>Timeout(s)</label>
+      <input type="text" name="timeout_seconds" value="{{ provider_cfg.timeout_seconds or 30 }}" style="min-width: 90px;" />
+      <label>Retry</label>
+      <input type="text" name="retry_times" value="{{ provider_cfg.retry_times or 2 }}" style="min-width: 90px;" />
+      <label>Temperature</label>
+      <input type="text" name="temperature" value="{{ provider_cfg.temperature or 0.2 }}" style="min-width: 90px;" />
+    </div>
+    <div class="row">
+      <label>最大条目</label>
+      <input type="text" name="max_items" value="{{ provider_cfg.max_items or 25 }}" style="min-width: 90px;" />
+      <label>每条最大字符</label>
+      <input type="text" name="max_chars_per_item" value="{{ provider_cfg.max_chars_per_item or 1200 }}" style="min-width: 120px;" />
+      <button type="submit">保存配置</button>
+    </div>
+  </form>
+</section>
+
+<section class="card">
+  <h2>连接测试</h2>
+  <form method="post" class="row">
+    <input type="hidden" name="action" value="test" />
+    <input type="hidden" name="provider" value="{{ selected_provider }}" />
+    <label>临时 API Key（可选，不会保存）</label>
+    <input type="text" name="temp_api_key" style="min-width: 420px;" />
+    <button type="submit">测试连接</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>执行 AI 解读</h2>
+  <form method="post" class="row">
+    <input type="hidden" name="action" value="run_ai" />
+    <input type="hidden" name="provider" value="{{ selected_provider }}" />
+    <button type="submit">对最近一次采集运行 AI 解读</button>
+  </form>
+  <div class="progress-wrap" style="margin-top: 14px;">
+    <div class="progress-track">
+      <div class="progress-fill" style="width: {{ ai_progress.percent or 0 }}%;"></div>
+    </div>
+    <div class="muted">
+      {{ ai_progress.phase or "-" }} · {{ ai_progress.percent or 0 }}%
+      {% if ai_progress.provider %} · Provider {{ ai_progress.provider }}{% endif %}
+      {% if ai_progress.processed_count is not none and ai_progress.total_targets is not none and ai_progress.total_targets > 0 %}
+      · {{ ai_progress.processed_count }}/{{ ai_progress.total_targets }}
+      {% endif %}
+      {% if ai_progress.success_count or ai_progress.failed_count %}
+      · 成功 {{ ai_progress.success_count }} / 失败 {{ ai_progress.failed_count }}
+      {% endif %}
+      {% if ai_progress.message %} · {{ ai_progress.message }}{% endif %}
+    </div>
+    {% if ai_progress.current_item %}
+    <div class="muted" style="margin-top: 6px;">当前条目：{{ ai_progress.current_item }}</div>
+    {% endif %}
+    {% if ai_progress.report_file %}
+    <div class="muted" style="margin-top: 6px;">报告：{{ ai_progress.report_file }}</div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="card">
+  <h2>输出</h2>
+  <pre class="output">{{ output or "暂无输出。" }}</pre>
+</section>
+
+<script>
+  (function () {
+    if ({{ 'true' if ai_progress.running else 'false' }}) {
+      setTimeout(() => {
+        window.location.href = "{{ url_for('ai_settings', provider=selected_provider) }}";
+      }, 3000);
+    }
+  })();
+</script>
+{% endblock %}

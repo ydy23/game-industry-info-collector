@@ -1,0 +1,8 @@
+argostranslate>=1.9.6
+rapidfuzz>=3.7.0
+Flask>=2.2.0
+waitress>=3.0.0
+requests>=2.31.0
+feedparser>=6.0.11
+Scrapy>=2.11.0
+scrapy-playwright>=0.0.33

@@ -1,0 +1,259 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h2>采集进度</h2>
+  <div class="row">
+    <div class="muted">状态：{{ "运行中" if progress.running else "空闲" }}</div>
+    <div class="muted">动作：{{ progress.action }}</div>
+    <div class="muted">开始时间：{{ progress.started_at or "-" }}</div>
+    <div class="muted">已运行：{{ progress.elapsed_seconds if progress.elapsed_seconds is not none else "-" }} 秒</div>
+    <div class="muted">最近报告：{{ progress.last_report_time or "-" }}</div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-track">
+      <div class="progress-fill" style="width: {{ progress.percent or 0 }}%;"></div>
+    </div>
+    <div class="muted">
+      {{ progress.phase or "-" }} · {{ progress.percent or 0 }}%
+      {% if progress.processed_candidates is not none and progress.total_candidates is not none and progress.total_candidates > 0 %}
+      · {{ progress.processed_candidates }}/{{ progress.total_candidates }}
+      {% endif %}
+      {% if progress.message %} · {{ progress.message }}{% endif %}
+    </div>
+  </div>
+  {% if site_rows %}
+  <div class="table-wrap" style="margin-top: 10px;">
+    <table>
+      <thead>
+        <tr>
+          <th>站点</th>
+          <th>列表页</th>
+          <th>详情页</th>
+          <th>保留</th>
+          <th>过滤</th>
+          <th>失败</th>
+          <th>错误</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in site_rows %}
+        <tr>
+          <td>{{ row.name }}</td>
+          <td>{{ row.list_pages }}</td>
+          <td>{{ row.detail_pages }}</td>
+          <td>{{ row.kept }}</td>
+          <td>{{ row.filtered }}</td>
+          <td>{{ row.failed }}</td>
+          <td>{{ row.error }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="muted">暂无采集报告。</div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>标签报告（隐性置顶）</h2>
+  {% if ranked_view and ranked_view.tags %}
+  <div class="muted">数据源：{{ ranked_view.source_file or "-" }} · 标签数：{{ ranked_view.tag_count }} · 条目：{{ ranked_view.total_items }}</div>
+  <div class="report-layout ranked-section" data-rank-group="main">
+    <aside class="tag-sidebar">
+      {% for tag in ranked_view.tags %}
+      <button type="button" class="tag-chip {% if loop.first %}active{% endif %}" data-tag="{{ tag.name|e }}">
+        #{{ tag.name }} ({{ tag.count }})
+      </button>
+      {% endfor %}
+    </aside>
+    <div class="tag-content">
+      {% for tag in ranked_view.tags %}
+      {% set tag_name = tag.name %}
+      <div class="tag-panel" data-panel="{{ tag_name|e }}" {% if not loop.first %}hidden{% endif %}>
+        {% for item in ranked_view.items_by_tag.get(tag_name, []) %}
+        <article class="report-item">
+          <div class="report-item-head">
+            <span class="report-date">{{ item.source_date or "-" }}</span>
+            <span class="report-title">{{ item.title }}</span>
+            {% if item.pinned %}
+            <span class="pin-badge">置顶</span>
+            {% endif %}
+            <button type="button" class="detail-btn" data-target="{{ item.id }}">查看详情</button>
+          </div>
+          <div id="{{ item.id }}" class="report-item-detail" hidden>
+            <div class="muted">来源：{{ item.platform or "-" }}{% if item.content_type %} · 类型：{{ item.content_type }}{% endif %}</div>
+            <p>{{ item.summary or "摘要暂缺，请查看原文链接。" }}</p>
+            {% if item.ai_insight %}
+            <div class="ai-box">
+              <div class="ai-box-title">AI解读</div>
+              {% if item.ai_insight.summary_brief %}<div><strong>摘要：</strong>{{ item.ai_insight.summary_brief }}</div>{% endif %}
+              {% if item.ai_insight.trend %}<div><strong>趋势：</strong>{{ item.ai_insight.trend }}</div>{% endif %}
+              {% if item.ai_insight.risk %}<div><strong>风险：</strong>{{ item.ai_insight.risk }}</div>{% endif %}
+              {% if item.ai_insight.opportunity %}<div><strong>机会：</strong>{{ item.ai_insight.opportunity }}</div>{% endif %}
+              {% if item.ai_insight.impact %}<div><strong>影响：</strong>{{ item.ai_insight.impact }}</div>{% endif %}
+              {% if item.ai_insight.cause %}<div><strong>原因：</strong>{{ item.ai_insight.cause }}</div>{% endif %}
+              {% if item.ai_insight.action %}<div><strong>对策：</strong>{{ item.ai_insight.action }}</div>{% endif %}
+              {% if item.ai_insight.confidence is not none %}<div class="muted">置信度：{{ item.ai_insight.confidence }}</div>{% endif %}
+            </div>
+            {% endif %}
+            <a href="{{ item.url }}" target="_blank" rel="noopener">原文链接</a>
+          </div>
+        </article>
+        {% else %}
+        <div class="muted">该标签暂无条目。</div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% else %}
+  <div class="muted">暂无可展示的数据条目。</div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>精准采集网站报告（站点分组）</h2>
+  {% if targeted_ranked_view and targeted_ranked_view.tags %}
+  <div class="muted">数据源：{{ targeted_ranked_view.source_file or "-" }} · 网站数：{{ targeted_ranked_view.tag_count }} · 条目：{{ targeted_ranked_view.total_items }}</div>
+  {% if targeted_ranked_view.requested_sites %}
+  <div class="muted" style="margin-top: 6px;">本次查询网站：{{ targeted_ranked_view.requested_sites|join("、") }}</div>
+  {% endif %}
+  {% if targeted_ranked_view.missing_sites_detail %}
+  <div class="muted" style="margin-top: 4px;">
+    未命中网站：
+    {% for row in targeted_ranked_view.missing_sites_detail %}
+      {{ row.name }}{% if row.reason %}（{{ row.reason }}）{% endif %}{% if not loop.last %}、{% endif %}
+    {% endfor %}
+  </div>
+  {% endif %}
+  <div class="report-layout ranked-section" data-rank-group="targeted">
+    <aside class="tag-sidebar">
+      {% for tag in targeted_ranked_view.tags %}
+      <button type="button" class="tag-chip {% if loop.first %}active{% endif %}" data-tag="{{ tag.name|e }}">
+        {{ tag.name }} ({{ tag.count }})
+      </button>
+      {% endfor %}
+    </aside>
+    <div class="tag-content">
+      {% for tag in targeted_ranked_view.tags %}
+      {% set tag_name = tag.name %}
+      <div class="tag-panel" data-panel="{{ tag_name|e }}" {% if not loop.first %}hidden{% endif %}>
+        {% for item in targeted_ranked_view.items_by_tag.get(tag_name, []) %}
+        <article class="report-item">
+          <div class="report-item-head">
+            <span class="report-date">{{ item.source_date or "-" }}</span>
+            <span class="report-title">{{ item.title }}</span>
+            {% if item.pinned %}
+            <span class="pin-badge">置顶</span>
+            {% endif %}
+            <button type="button" class="detail-btn" data-target="{{ item.id }}">查看详情</button>
+          </div>
+          <div id="{{ item.id }}" class="report-item-detail" hidden>
+            <div class="muted">来源：{{ item.platform or "-" }}{% if item.content_type %} · 类型：{{ item.content_type }}{% endif %}</div>
+            <p>{{ item.summary or "摘要暂缺，请查看原文链接。" }}</p>
+            {% if item.ai_insight %}
+            <div class="ai-box">
+              <div class="ai-box-title">AI解读</div>
+              {% if item.ai_insight.summary_brief %}<div><strong>摘要：</strong>{{ item.ai_insight.summary_brief }}</div>{% endif %}
+              {% if item.ai_insight.trend %}<div><strong>趋势：</strong>{{ item.ai_insight.trend }}</div>{% endif %}
+              {% if item.ai_insight.risk %}<div><strong>风险：</strong>{{ item.ai_insight.risk }}</div>{% endif %}
+              {% if item.ai_insight.opportunity %}<div><strong>机会：</strong>{{ item.ai_insight.opportunity }}</div>{% endif %}
+              {% if item.ai_insight.impact %}<div><strong>影响：</strong>{{ item.ai_insight.impact }}</div>{% endif %}
+              {% if item.ai_insight.cause %}<div><strong>原因：</strong>{{ item.ai_insight.cause }}</div>{% endif %}
+              {% if item.ai_insight.action %}<div><strong>对策：</strong>{{ item.ai_insight.action }}</div>{% endif %}
+              {% if item.ai_insight.confidence is not none %}<div class="muted">置信度：{{ item.ai_insight.confidence }}</div>{% endif %}
+            </div>
+            {% endif %}
+            <a href="{{ item.url }}" target="_blank" rel="noopener">原文链接</a>
+          </div>
+        </article>
+        {% else %}
+        <div class="muted">
+          该网站暂无条目。
+          {% if targeted_ranked_view.missing_site_reason_map and targeted_ranked_view.missing_site_reason_map.get(tag_name) %}
+            原因：{{ targeted_ranked_view.missing_site_reason_map.get(tag_name) }}
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% else %}
+  <div class="muted">暂无可展示的精准采集条目。</div>
+  <div class="muted">当前精准数据源：{{ targeted_ranked_view.source_file or "-" }}</div>
+  {% endif %}
+</section>
+<section class="card">
+  <h2>采集报告</h2>
+  <div class="muted">{{ crawl_summary }}</div>
+  <details class="details">
+    <summary>查看原始报告</summary>
+    <pre class="output">{{ crawl_json }}</pre>
+  </details>
+</section>
+
+<section class="card">
+  <h2>发送报告</h2>
+  <div class="muted">{{ send_summary }}</div>
+  <details class="details">
+    <summary>查看原始报告</summary>
+    <pre class="output">{{ send_json }}</pre>
+  </details>
+</section>
+
+<section class="card">
+  <h2>乱码报告</h2>
+  <div class="muted">{{ garble_summary }}</div>
+  <details class="details">
+    <summary>查看原始报告</summary>
+    <pre class="output">{{ garble_json }}</pre>
+  </details>
+</section>
+
+<section class="card">
+  <h2>AI 解读报告</h2>
+  <div class="muted">{{ ai_summary }}</div>
+  <details class="details">
+    <summary>查看原始报告</summary>
+    <pre class="output">{{ ai_json }}</pre>
+  </details>
+</section>
+
+<script>
+  (function () {
+    const rankedSections = document.querySelectorAll(".ranked-section");
+    rankedSections.forEach((section) => {
+      const chips = section.querySelectorAll(".tag-chip");
+      const panels = section.querySelectorAll(".tag-panel");
+      chips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          chips.forEach((x) => x.classList.remove("active"));
+          chip.classList.add("active");
+          const target = chip.dataset.tag;
+          panels.forEach((panel) => {
+            panel.hidden = panel.dataset.panel !== target;
+          });
+        });
+      });
+    });
+
+    const detailButtons = document.querySelectorAll(".detail-btn");
+    detailButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = document.getElementById(btn.dataset.target);
+        if (!target) return;
+        const opened = !target.hidden;
+        target.hidden = opened;
+        btn.textContent = opened ? "查看详情" : "收起详情";
+      });
+    });
+
+    if ({{ 'true' if progress.running else 'false' }}) {
+      setTimeout(() => location.reload(), 8000);
+    }
+  })();
+</script>
+{% endblock %}
+

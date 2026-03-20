@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h2>精准采集查询</h2>
+  <form method="post">
+    <div class="row">
+      <input type="hidden" name="action" value="run_targeted" />
+      <label>开始日期</label>
+      <input type="date" name="start_date" value="{{ form_state.start_date or '' }}" />
+      <label>结束日期</label>
+      <input type="date" name="end_date" value="{{ form_state.end_date or '' }}" />
+      <span class="muted">日期留空 = 全时间范围（不限制时间）</span>
+      <label>游戏关键词</label>
+      <input type="text" name="game_query" value="{{ form_state.game_query or '' }}" placeholder="支持逗号分隔多个关键词" style="min-width: 320px;" />
+    </div>
+    <div class="row">
+      <label>匹配模式</label>
+      <select name="match_mode">
+        <option value="exact" {% if form_state.match_mode != 'fuzzy' %}selected{% endif %}>精确匹配</option>
+        <option value="fuzzy" {% if form_state.match_mode == 'fuzzy' %}selected{% endif %}>模糊匹配</option>
+      </select>
+      <label>模糊阈值</label>
+      <input type="number" min="60" max="90" name="fuzzy_threshold" value="{{ form_state.fuzzy_threshold or 70 }}" style="min-width: 110px;" />
+      <label>数据模式</label>
+      <select name="data_mode">
+        <option value="history_plus_realtime" {% if form_state.data_mode != 'history_only' %}selected{% endif %}>历史 + 实时采集</option>
+        <option value="history_only" {% if form_state.data_mode == 'history_only' %}selected{% endif %}>仅历史数据</option>
+      </select>
+    </div>
+    <div class="row">
+      <label>平台多选</label>
+      <div class="check-wrap" data-check-group="platforms">
+        <div class="check-toolbar">
+          <button type="button" class="btn-check-all" data-target="platforms">全选</button>
+          <button type="button" class="btn-check-clear" data-target="platforms">清空</button>
+        </div>
+        <div class="check-grid">
+          {% for site in sites %}
+          <label class="check-item">
+            <input type="checkbox" name="platforms" value="{{ site }}" {% if site in (form_state.platforms or []) %}checked{% endif %} />
+            <span>{{ site }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+      <label>实时采集站点（可选）</label>
+      <div class="check-wrap" data-check-group="sites">
+        <div class="check-toolbar">
+          <button type="button" class="btn-check-all" data-target="sites">全选</button>
+          <button type="button" class="btn-check-clear" data-target="sites">清空</button>
+        </div>
+        <div class="check-grid">
+          {% for site in sites %}
+          <label class="check-item">
+            <input type="checkbox" name="sites" value="{{ site }}" {% if site in (form_state.sites or []) %}checked{% endif %} />
+            <span>{{ site }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+      <button type="submit" name="action" value="run_targeted">运行精准采集</button>
+      <button type="submit" name="action" value="stop_targeted">停止精准采集</button>
+    </div>
+  </form>
+  <div class="progress-wrap">
+    <div class="progress-track">
+      <div class="progress-fill" style="width: {{ progress.percent or 0 }}%;"></div>
+    </div>
+    <div class="muted">
+      {{ progress.phase or "-" }} · {{ progress.percent or 0 }}%
+      {% if progress.message %} · {{ progress.message }}{% endif %}
+      {% if progress.run_id %} · run_id={{ progress.run_id }}{% endif %}
+    </div>
+    {% if progress.data_file %}
+    <div class="muted" style="margin-top: 6px;">结果文件：{{ progress.data_file }}</div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="card">
+  <h2>图片识别游戏名</h2>
+  <form method="post" enctype="multipart/form-data" class="row">
+    <input type="hidden" name="action" value="identify_image" />
+    <label>图片</label>
+    <input type="file" name="image_file" accept="image/*" />
+    <label>Provider（可选）</label>
+    <input type="text" name="provider" placeholder="默认读取 AI 设置中的 provider" />
+    <label>临时 API Key（可选，不保存）</label>
+    <input type="text" name="temp_api_key" style="min-width: 320px;" />
+    <button type="submit">识别</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>查询结果手动发送</h2>
+  <form method="post">
+    <input type="hidden" name="action" value="send_targeted" />
+    <input type="hidden" name="result_file" value="{{ latest_targeted_data or '' }}" />
+    <div class="row">
+      <label>分组</label>
+      <select name="group">
+        {% for group in groups %}
+        <option value="{{ group }}" {% if group == selected_group %}selected{% endif %}>{{ group }}</option>
+        {% endfor %}
+      </select>
+      <label>主题（可选）</label>
+      <input type="text" name="subject" placeholder="默认自动生成" />
+      <button type="submit">发送精准结果</button>
+    </div>
+    <div class="table-wrap" style="margin-top: 10px;">
+      <table>
+        <thead>
+          <tr>
+            <th><input type="checkbox" id="select-all-targeted-send" /></th>
+            <th>邮箱</th>
+            <th>分组</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in recipients %}
+          <tr>
+            <td><input type="checkbox" name="selected" value="{{ item.email }}" class="targeted-send-row" /></td>
+            <td>{{ item.email }}</td>
+            <td>{{ item.groups|join(",") }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="muted" style="margin-top: 8px;">当前结果文件：{{ latest_targeted_data or "暂无" }}</div>
+  </form>
+</section>
+
+<section class="card">
+  <h2>精准采集报告</h2>
+  <details class="details" {% if latest_targeted_report %}open{% endif %}>
+    <summary>查看</summary>
+    <pre class="output">{{ targeted_report_json }}</pre>
+  </details>
+</section>
+
+<section class="card">
+  <h2>精准发送报告</h2>
+  <details class="details">
+    <summary>查看</summary>
+    <pre class="output">{{ targeted_send_json }}</pre>
+  </details>
+</section>
+
+<section class="card">
+  <h2>图片识别报告</h2>
+  <details class="details">
+    <summary>查看</summary>
+    <pre class="output">{{ targeted_identify_json }}</pre>
+  </details>
+</section>
+
+<section class="card">
+  <h2>输出</h2>
+  <pre class="output">{{ output or "暂无输出。" }}</pre>
+</section>
+
+<script>
+  (function () {
+    const master = document.getElementById("select-all-targeted-send");
+    if (master) {
+      const rows = Array.from(document.querySelectorAll(".targeted-send-row"));
+      master.addEventListener("change", () => {
+        rows.forEach((cb) => {
+          cb.checked = master.checked;
+        });
+      });
+    }
+    const toggleAll = document.querySelectorAll(".btn-check-all");
+    const toggleClear = document.querySelectorAll(".btn-check-clear");
+    toggleAll.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-target");
+        if (!target) return;
+        document.querySelectorAll(`input[name='${target}']`).forEach((cb) => {
+          cb.checked = true;
+        });
+      });
+    });
+    toggleClear.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-target");
+        if (!target) return;
+        document.querySelectorAll(`input[name='${target}']`).forEach((cb) => {
+          cb.checked = false;
+        });
+      });
+    });
+    if ({{ 'true' if progress.running else 'false' }}) {
+      setTimeout(() => {
+        window.location.href = "{{ url_for('targeted_page') }}";
+      }, 5000);
+    }
+  })();
+</script>
+{% endblock %}

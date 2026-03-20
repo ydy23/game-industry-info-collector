@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h2>新增收件人</h2>
+  <form method="post" class="row">
+    <input type="hidden" name="action" value="add" />
+    <input type="text" name="email" placeholder="email@example.com" required />
+    <input type="text" name="groups" placeholder="分组(逗号分隔)" />
+    <button type="submit">新增</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>批量导入</h2>
+  <form method="post">
+    <input type="hidden" name="action" value="bulk" />
+    <textarea name="bulk_text" rows="6" placeholder="每行一个邮箱"></textarea>
+    <button type="submit">导入</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>收件人列表</h2>
+  <form method="post">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th><input type="checkbox" id="select-all-recipients" /></th>
+            <th>邮箱</th>
+            <th>启用</th>
+            <th>分组</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in recipients %}
+          <tr>
+            <td><input type="checkbox" name="selected" value="{{ item.email }}" class="recipient-row" /></td>
+            <td>{{ item.email }}</td>
+            <td>{{ "是" if item.enabled else "否" }}</td>
+            <td>{{ item.groups|join(",") }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="row">
+      <button type="submit" name="action" value="enable">启用</button>
+      <button type="submit" name="action" value="disable">禁用</button>
+      <button type="submit" name="action" value="delete">删除</button>
+    </div>
+  </form>
+</section>
+
+<section class="card">
+  <h2>导入 / 导出</h2>
+  <div class="row">
+    <form method="post" enctype="multipart/form-data" class="row">
+      <input type="hidden" name="action" value="import_json" />
+      <input type="file" name="upload" accept=".json" />
+      <button type="submit">导入 JSON</button>
+    </form>
+    <form method="post" enctype="multipart/form-data" class="row">
+      <input type="hidden" name="action" value="import_csv" />
+      <input type="file" name="upload" accept=".csv" />
+      <button type="submit">导入 CSV</button>
+    </form>
+  </div>
+  <div class="row">
+    <a class="btn" href="{{ url_for('recipients_export', fmt='json') }}">导出 JSON</a>
+    <a class="btn" href="{{ url_for('recipients_export', fmt='csv') }}">导出 CSV</a>
+  </div>
+</section>
+
+<script>
+  (function () {
+    const master = document.getElementById("select-all-recipients");
+    if (!master) return;
+    const rows = Array.from(document.querySelectorAll(".recipient-row"));
+    master.addEventListener("change", () => {
+      rows.forEach((cb) => {
+        cb.checked = master.checked;
+      });
+    });
+  })();
+</script>
+{% endblock %}

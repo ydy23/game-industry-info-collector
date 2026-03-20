@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h2>最新摘要</h2>
+  <ul class="list">
+    {% for line in summary %}
+    <li>{{ line }}</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="card">
+  <h2>运行锁</h2>
+  {% if lock_info %}
+    <div class="muted">动作：{{ lock_info.action }}</div>
+    <div class="muted">开始时间：{{ lock_info.started_at }}</div>
+  {% else %}
+    <div class="muted">暂无运行锁。</div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,33 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# Virtual environments
+.venv/
+.venv_web/
+.venv_prod/
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Runtime outputs
+原始数据/
+信息收集文档/
+*.log
+*.jsonl
+脚本/web_admin_stdout.log
+脚本/web_admin_stderr.log
+脚本/配置文件/*.json
+
+# Internal docs: keep README only
+说明文档/**
+!说明文档/README.md
+
+# Internal assistant files
+AGENTS.md
+

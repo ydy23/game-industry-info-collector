@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ title or "游戏信息管理" }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="brand">游戏信息管理</div>
+      <nav class="nav">
+        <a href="{{ url_for('index') }}">仪表盘</a>
+        <a href="{{ url_for('recipients') }}">收件人</a>
+        <a href="{{ url_for('run_page') }}">执行</a>
+        <a href="{{ url_for('targeted_page') }}">精准采集</a>
+        <a href="{{ url_for('reports') }}">报告</a>
+        <a href="{{ url_for('ai_settings') }}">AI设置</a>
+      </nav>
+    </header>
+    <main class="container">
+      {% if msg %}
+      <div class="banner">{{ msg }}</div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "enabled": true,
+  "default_provider": "openai_compatible",
+  "prompt_template": "insight_v1",
+  "providers": {
+    "openai_compatible": {
+      "enabled": true,
+      "base_url": "https://code.ppchat.vip/v1",
+      "model": "gpt-5.3-codex",
+      "wire_api": "responses",
+      "reasoning_effort": "high",
+      "disable_response_storage": true,
+      "api_key_env": "OPENAI_API_KEY",
+      "timeout_seconds": 30,
+      "retry_times": 2,
+      "max_items": 25,
+      "max_chars_per_item": 1200,
+      "temperature": 0.2
+    }
+  }
+}

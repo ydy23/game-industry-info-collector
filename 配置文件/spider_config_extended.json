@@ -1,0 +1,1022 @@
+{
+  "schema_version": 2,
+  "spider_settings": {
+    "name": "game_industry_spider",
+    "concurrent_requests": 8,
+    "download_delay": 1,
+    "autothrottle_enabled": true,
+    "autothrottle_target_concurrency": 2.0,
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "robotstxt_obey": false,
+    "timeout": 45,
+    "retry_times": 2,
+    "playwright_timeout": 45000,
+    "retry_http_codes": [
+      403,
+      429,
+      500,
+      502,
+      503,
+      504
+    ]
+  },
+  "output_settings": {
+    "format": "json",
+    "encoding": "utf-8",
+    "include_empty": false
+  },
+  "hidden_ranking": {
+    "enabled": true,
+    "recency_window_days": 7,
+    "top_pinned_per_tag": 3,
+    "weights": {
+      "recency": 0.45,
+      "source": 0.25,
+      "keyword": 0.2,
+      "quality": 0.1
+    },
+    "source_weights": {
+      "gamesindustry.biz": 1.0
+    },
+    "keyword_rules": [
+      {
+        "pattern": "融资",
+        "weight": 1.0
+      },
+      {
+        "pattern": "funding",
+        "weight": 1.0
+      },
+      {
+        "pattern": "收购",
+        "weight": 0.9
+      },
+      {
+        "pattern": "acquisition",
+        "weight": 0.9
+      },
+      {
+        "pattern": "裁员",
+        "weight": 0.9
+      },
+      {
+        "pattern": "layoff",
+        "weight": 0.9
+      },
+      {
+        "pattern": "政策",
+        "weight": 0.8
+      },
+      {
+        "pattern": "regulation",
+        "weight": 0.8
+      },
+      {
+        "pattern": "发行",
+        "weight": 0.7
+      },
+      {
+        "pattern": "launch",
+        "weight": 0.7
+      }
+    ]
+  },
+  "quality_rules": {
+    "min_score": 0.55,
+    "min_title_length": 6,
+    "min_desc_length": 40
+  },
+  "data_fields": {
+    "required": [
+      "schema_version",
+      "title",
+      "url",
+      "canonical_url",
+      "platform",
+      "content_type",
+      "source_date",
+      "description",
+      "crawl_time"
+    ],
+    "optional": [
+      "summary",
+      "price",
+      "rating",
+      "tags",
+      "auto_tags",
+      "final_tags",
+      "developer",
+      "publisher",
+      "quality_score",
+      "quality_flags"
+    ]
+  },
+  "target_websites": [
+    {
+      "name": "3DM",
+      "enabled": true,
+      "source_type": "news",
+      "render_mode": "static",
+      "start_urls": [
+        "https://www.3dmgame.com/news/"
+      ],
+      "allowed_domains": [
+        "3dmgame.com"
+      ],
+      "list_url_patterns": [
+        "/news/"
+      ],
+      "detail_url_patterns": [
+        "/news/\\d+",
+        "/news/\\d+\\.html",
+        "/news/\\d{6}/\\d+"
+      ],
+      "deny_url_patterns": [
+        "shouyou\\.3dmgame\\.com"
+      ],
+      "selectors": {
+        "title": [
+          "h1::text",
+          ".article-title::text"
+        ],
+        "description": [
+          ".article-content p::text",
+          ".game-intro::text"
+        ],
+        "publish_date": [
+          ".pub-time::text",
+          ".time::text"
+        ],
+        "tags": [
+          ".keywords::text",
+          ".tags::text"
+        ]
+      },
+      "site_limits": {
+        "max_list_pages": 15,
+        "max_detail_pages": 30
+      }
+    },
+    {
+      "name": "游民星空",
+      "enabled": true,
+      "source_type": "news",
+      "render_mode": "static",
+      "start_urls": [
+        "https://www.gamersky.com/news/"
+      ],
+      "allowed_domains": [
+        "www.gamersky.com",
+        "i.gamersky.com",
+        "wap.gamersky.com"
+      ],
+      "list_url_patterns": [
+        "/news/"
+      ],
+      "detail_url_patterns": [
+        "/news/\\d+/\\d+\\.shtml"
+      ],
+      "deny_url_patterns": [
+        "shouyou\\.gamersky\\.com",
+        "ol\\.gamersky\\.com"
+      ],
+      "selectors": {
+        "title": [
+          "h1::text",
+          ".Mid2L_tit::text",
+          ".article-title::text"
+        ],
+        "description": [
+          ".Mid2L_con p::text",
+          ".article-content p::text"
+        ],
+        "publish_date": [
+          ".Mid2L_time::text",
+          ".pub-time::text"
+        ],
+        "tags": [
+          ".keywords::text",
+          ".tag::text"
+        ]
+      },
+      "site_limits": {
+        "max_list_pages": 15,
+        "max_detail_pages": 30
+      },
+      "feeds": [
+        {
+          "url": "http://i.gamersky.com/feed/external/93",
+          "type": "rss"
+        }
+      ],
+      "feed_item_limit": 20,
+      "feed_follow_detail": true,
+      "feeds_only": false,
+      "exclude_url_patterns": [
+        "^https?://(?:acg|shouyou|ol|ku|club|bbs|pic|down)\\.gamersky\\.com/"
+      ]
+    },
+    {
+      "name": "IGN",
+      "enabled": true,
+      "source_type": "news",
+      "render_mode": "static",
+      "start_urls": [
+        "https://www.ign.com/news",
+        "https://www.ign.com/articles"
+      ],
+      "allowed_domains": [
+        "ign.com"
+      ],
+      "list_url_patterns": [
+        "/news",
+        "/articles"
+      ],
+      "detail_url_patterns": [
+        "/articles/.+",
+        "/reviews/.+"
+      ],
+      "deny_url_patterns": [
+        "/account",
+        "/login"
+      ],
+      "exclude_url_patterns": [
+        "/deals",
+        "/shopping",
+        "/store"
+      ],
+      "exclude_keywords": [
+        "deal",
+        "deals",
+        "sale",
+        "discount",
+        "coupon",
+        "amazon",
+        "aliexpress",
+        "walmart",
+        "best buy",
+        "newegg",
+        "t-mobile"
+      ],
+      "exclude_deals": true,
+      "selectors": {
+        "title": [
+          "h1::text",
+          ".article-title::text"
+        ],
+        "description": [
+          ".article-content p::text",
+          ".review-content p::text"
+        ],
+        "publish_date": [
+          "time::attr(datetime)",
+          ".publish-date::text"
+        ],
+        "tags": [
+          ".topic-tags::text",
+          ".genre-tags::text"
+        ]
+      },
+      "site_limits": {
+        "max_list_pages": 10,
+        "max_detail_pages": 25
+      },
+      "feeds": [
+        {
+          "url": "https://feeds.ign.com/ign/all",
+          "type": "rss"
+        }
+      ],
+      "feed_item_limit": 20,
+      "feed_follow_detail": true,
+      "feeds_only": true,
+      "anti_bot": {
+        "timeout_ms": 45000,
+        "resource_block": true,
+        "wait_until": "domcontentloaded"
+      }
+    },
+    {
+      "name": "PC Gamer",
+      "enabled": true,
+      "source_type": "news",
+      "render_mode": "playwright",
+      "start_urls": [
+        "https://www.pcgamer.com/news/"
+      ],
+      "allowed_domains": [
+        "pcgamer.com"
+      ],
+      "list_url_patterns": [
+        "/news/"
+      ],
+      "detail_url_patterns": [
+        "/news/.+",
+        "/reviews/.+",
+        "/features/.+",
+        "/games/.+",
+        "/\\d{4}/\\d{2}/\\d{2}/.+"
+      ],
+      "deny_url_patterns": [
+        "/news/archive",
+        "/news/page/"
+      ],
+      "selectors": {
+        "title": [
+          "h1::text",
+          ".article-title::text",
+          ".review-title::text"
+        ],
+        "description": [
+          ".article-body p::text",
+          ".review-body p::text"
+        ],
+        "publish_date": [
+          "time::attr(datetime)",
+          ".date::text"
+        ],
+        "tags": [
+          ".tags::text",
+          ".genre::text"
+        ]
+      },
+      "site_limits": {
+        "max_list_pages": 10,
+        "max_detail_pages": 25
+      },
+      "feeds": [
+        {
+          "url": "https://www.pcgamer.com/rss/",
+          "type": "rss"
+        }
+      ],
+      "feed_item_limit": 20,
+      "feed_follow_detail": true,
+      "feeds_only": true,
+      "anti_bot": {
+        "timeout_ms": 45000,
+        "resource_block": true,
+        "wait_until": "domcontentloaded"
+      }
+    },
+    {
+      "name": "GamesIndustry.biz",
+      "enabled": true,
+      "source_type": "news",
+      "render_mode": "static",
+      "start_urls": [
+        "https://www.gamesindustry.biz/"
+      ],
+      "allowed_domains": [
+        "gamesindustry.biz"
+      ],
+      "list_url_patterns": [
+        "/articles/",
+        "/news/"
+      ],
+      "detail_url_patterns": [
+        "/articles/\\d{4}-\\d{2}-\\d{2}-",
+        "/news/",
+        "/\\d{4}-\\d{2}-\\d{2}-"
+      ],
+      "deny_url_patterns": [
+        "/jobs",
+        "/events",
+        "/newsletter"
+      ],
+      "selectors": {
+        "title": [
+          "h1::text",
+          ".article__title::text"
+        ],
+        "description": [
+          "article p::text",
+          ".article__body p::text",
+          ".article-body p::text"
+        ],
+        "publish_date": [
+          "time::attr(datetime)",
+          "time::text",
+          ".article__time::text"
+        ],
+        "tags": [
+          ".tags a::text",
+          ".article__tags a::text"
+        ]
+      },
+      "site_limits": {
+        "max_list_pages": 6,
+        "max_detail_pages": 20
+      },
+      "feeds": [
+        {
+          "url": "https://www.gamesindustry.biz/feed",
+          "type": "rss"
+        }
+      ],
+      "feed_item_limit": 30,
+      "feed_follow_detail": true,
+      "feeds_only": true
+    },
+    {
+      "name": "Game Developer",
+      "enabled": true,
+      "source_type": "news",
+      "render_mode": "static",
+      "start_urls": [
+        "https://www.gamedeveloper.com/"
+      ],
+      "allowed_domains": [
+        "gamedeveloper.com"
+      ],
+      "list_url_patterns": [
+        "/"
+      ],
+      "detail_url_patterns": [
+        "/\\d{4}/\\d{2}/.+",
+        "/news/"
+      ],
+      "deny_url_patterns": [
+        "/jobs",
+        "/events",
+        "/whitepaper",
+        "/sponsored"
+      ],
+      "selectors": {
+        "title": [
+          "h1::text",
+          ".article-title::text"
+        ],
+        "description": [
+          "article p::text",
+          ".article-content p::text"
+        ],
+        "publish_date": [
+          "time::attr(datetime)",
+          "time::text",
+          ".date::text"
+        ],
+        "tags": [
+          ".tags a::text",
+          "a[rel='tag']::text"
+        ]
+      },
+      "feeds": [
+        {
+          "url": "https://www.gamedeveloper.com/rss.xml",
+          "type": "rss"
+        }
+      ],
+      "feed_item_limit": 20,
+      "feed_follow_detail": true,
+      "feeds_only": true,
+      "site_limits": {
+        "max_list_pages": 6,
+        "max_detail_pages": 20
+      }
+    },
+    {
+      "name": "PocketGamer.biz",
+      "enabled": true,
+      "source_type": "news",
+      "render_mode": "static",
+      "start_urls": [
+        "https://www.pocketgamer.biz/"
+      ],
+      "allowed_domains": [
+        "pocketgamer.biz"
+      ],
+      "list_url_patterns": [
+        "/"
+      ],
+      "detail_url_patterns": [
+        "/[\\w-]+/?$"
+      ],
+        "deny_url_patterns": [
+          "/connects",
+          "/events",
+          "/jobs",
+          "/podcast",
+          "/tag/",
+          "/tags/",
+          "/category/",
+          "/videos/",
+          "/deals/",
+          "/page/",
+          "^/latest/?$",
+          "^/news/?$",
+          "^/industry-voices/?$"
+        ],
+        "exclude_url_patterns": [
+          "^https?://(?:www\\.)?pocketgamer\\.biz/latest/?$",
+          "^https?://(?:www\\.)?pocketgamer\\.biz/news/?$",
+          "^https?://(?:www\\.)?pocketgamer\\.biz/industry-voices/?$",
+          "^https?://(?:www\\.)?pocketgamer\\.biz/tags/.*$",
+          "^https?://(?:www\\.)?pocketgamer\\.biz/videos/.*$",
+          "^https?://(?:www\\.)?pocketgamer\\.biz/deals/.*$"
+        ],
+        "exclude_keywords": [
+          "every article in our archives belongs to"
+        ],
+        "selectors": {
+        "title": [
+          "h1::text"
+        ],
+        "description": [
+          "article p::text",
+          ".article__body p::text",
+          ".content p::text"
+        ],
+        "publish_date": [
+          "time::attr(datetime)",
+          "time::text",
+          ".date::text"
+        ],
+        "tags": [
+          "a[href*='/tag/']::text",
+          ".tags a::text"
+        ]
+      },
+      "site_limits": {
+        "max_list_pages": 6,
+        "max_detail_pages": 20
+      }
+    },
+    {
+      "name": "游戏茶馆",
+      "enabled": true,
+      "source_type": "news",
+      "render_mode": "static",
+      "start_urls": [
+        "https://youxichaguan.com/"
+      ],
+      "allowed_domains": [
+        "youxichaguan.com"
+      ],
+      "list_url_patterns": [
+        "/archives/"
+      ],
+      "detail_url_patterns": [
+        "/archives/\\d+"
+      ],
+      "deny_url_patterns": [
+        "/tag/",
+        "/category/",
+        "/page/"
+      ],
+      "selectors": {
+        "title": [
+          "h1::text",
+          ".entry-title::text"
+        ],
+        "description": [
+          "article p::text",
+          ".entry-content p::text"
+        ],
+        "publish_date": [
+          "time::attr(datetime)",
+          "time::text",
+          ".time::text",
+          ".date::text"
+        ],
+        "tags": [
+          "a[rel='tag']::text",
+          ".tags a::text"
+        ]
+      },
+      "site_limits": {
+        "max_list_pages": 8,
+        "max_detail_pages": 20
+      }
+    },
+    {
+      "name": "游戏陀螺",
+      "enabled": true,
+      "source_type": "news",
+      "render_mode": "static",
+      "start_urls": [
+        "https://www.youxituoluo.com/chanye/yfsj",
+        "https://www.youxituoluo.com/"
+      ],
+      "allowed_domains": [
+        "youxituoluo.com"
+      ],
+      "list_url_patterns": [
+        "/chanye/"
+      ],
+      "detail_url_patterns": [
+        "/\\d+\\.html"
+      ],
+      "deny_url_patterns": [
+        "/tag/",
+        "/category/",
+        "/special/",
+        "^https?://(?:www\\.)?youxituoluo\\.com/chanye/www\\.",
+        "^https?://[^/]*mobvista\\.com/"
+      ],
+      "selectors": {
+        "title": [
+          "h1::text"
+        ],
+        "description": [
+          "article p::text",
+          ".content p::text"
+        ],
+        "publish_date": [
+          "time::attr(datetime)",
+          ".time::text",
+          ".date::text"
+        ],
+        "tags": [
+          ".tags a::text",
+          "a[rel='tag']::text"
+        ]
+      },
+      "site_limits": {
+        "max_list_pages": 8,
+        "max_detail_pages": 20
+      }
+    },
+    {
+      "name": "GameLook",
+      "enabled": true,
+      "source_type": "news",
+      "render_mode": "static",
+      "start_urls": [
+        "https://www.gamelook.com.cn/"
+      ],
+      "allowed_domains": [
+        "gamelook.com.cn"
+      ],
+      "list_url_patterns": [
+        "/20\\d{2}/\\d{2}/"
+      ],
+      "detail_url_patterns": [
+        "/20\\d{2}/\\d{2}/\\d+/"
+      ],
+      "selectors": {
+        "title": [
+          "h1::text"
+        ],
+        "description": [
+          "article p::text",
+          ".content p::text"
+        ],
+        "publish_date": [
+          "time::attr(datetime)",
+          ".date::text"
+        ],
+        "tags": [
+          ".tags a::text",
+          "a[rel='tag']::text"
+        ]
+      },
+      "feeds": [
+        {
+          "url": "http://www.gamelook.com.cn/feed",
+          "type": "rss"
+        }
+      ],
+      "feed_item_limit": 20,
+      "feed_follow_detail": true,
+      "feeds_only": true,
+      "site_limits": {
+        "max_list_pages": 6,
+        "max_detail_pages": 20
+      }
+    },
+      {
+        "name": "Newzoo",
+        "enabled": true,
+        "source_type": "report",
+        "render_mode": "static",
+        "start_urls": [
+          "https://newzoo.com/insights/",
+          "https://newzoo.com/news/"
+        ],
+        "feeds": [
+          {
+            "url": "https://news.google.com/rss/search?q=site:newzoo.com&hl=en-US&gl=US&ceid=US:en",
+            "type": "rss"
+          }
+        ],
+        "feeds_only": true,
+        "feed_follow_detail": false,
+        "feed_item_limit": 30,
+        "allowed_domains": [
+          "newzoo.com",
+          "news.google.com"
+        ],
+      "list_url_patterns": [
+        "/insights/",
+        "/reports/",
+        "/blog/",
+        "/news/"
+      ],
+      "detail_url_patterns": [
+        "/insights/.+",
+        "/reports/.+",
+        "/blog/.+",
+        "/news/.+"
+      ],
+      "deny_url_patterns": [],
+      "selectors": {
+        "title": [
+          "h1::text",
+          ".insights-title::text"
+        ],
+        "description": [
+          ".insights-content p::text",
+          ".report-description::text"
+        ],
+        "publish_date": [
+          "time::attr(datetime)",
+          ".publish-date::text"
+        ],
+        "tags": [
+          ".tags::text",
+          ".categories::text"
+        ]
+      },
+      "site_limits": {
+        "max_list_pages": 8,
+        "max_detail_pages": 20
+      },
+      "anti_bot": {
+        "timeout_ms": 45000,
+        "resource_block": true,
+        "wait_until": "domcontentloaded"
+      }
+    }
+  ],
+  "filter_rules": {
+    "exclude_keywords": [
+      "修改器",
+      "加速器",
+      "下载",
+      "优惠",
+      "折扣",
+      "充值",
+      "外挂",
+      "脚本",
+      "推广",
+      "广告",
+      "礼包",
+      "动漫",
+      "动画",
+      "番剧",
+      "剧场版",
+      "影视",
+      "电影",
+      "电视剧",
+      "网剧",
+      "综艺",
+      "真人秀",
+      "直播",
+      "anime",
+      "animation",
+      "animated",
+      "movie",
+      "film",
+      "tv series",
+      "television",
+      "streaming",
+      "livestream",
+      "live stream"
+    ]
+  },
+  "tagging": {
+    "enabled": true,
+    "max_genre_tags": 3,
+    "override_file": "配置文件/tag_overrides.json",
+    "override_mode": "replace",
+    "genre_rules": {
+      "动作": [
+        "动作",
+        "action",
+        "action-adventure",
+        "arpg"
+      ],
+      "角色扮演": [
+        "角色扮演",
+        "rpg",
+        "jrpg",
+        "mmorpg",
+        "crpg"
+      ],
+      "射击": [
+        "射击",
+        "fps",
+        "tps",
+        "shooter",
+        "第一人称射击",
+        "第三人称射击"
+      ],
+      "策略": [
+        "策略",
+        "slg",
+        "rts",
+        "4x",
+        "回合制策略",
+        "即时战略"
+      ],
+      "模拟": [
+        "模拟",
+        "simulation",
+        "simulator"
+      ],
+      "经营": [
+        "经营",
+        "建设",
+        "建造",
+        "management",
+        "tycoon",
+        "city builder"
+      ],
+      "休闲": [
+        "休闲",
+        "casual"
+      ],
+      "冒险": [
+        "冒险",
+        "adventure"
+      ],
+      "解谜": [
+        "解谜",
+        "puzzle"
+      ],
+      "恐怖": [
+        "恐怖",
+        "horror"
+      ],
+      "生存": [
+        "生存",
+        "survival"
+      ],
+      "开放世界": [
+        "开放世界",
+        "open world"
+      ],
+      "沙盒": [
+        "沙盒",
+        "sandbox"
+      ],
+      "Roguelike": [
+        "roguelike",
+        "roguelite",
+        "肉鸽"
+      ],
+      "卡牌": [
+        "卡牌",
+        "deck",
+        "deckbuilding",
+        "card battler"
+      ],
+      "竞速": [
+        "竞速",
+        "racing",
+        "赛车",
+        "驾驶"
+      ],
+      "体育": [
+        "体育",
+        "sports"
+      ],
+      "格斗": [
+        "格斗",
+        "fighting"
+      ],
+      "平台跳跃": [
+        "平台跳跃",
+        "platformer"
+      ],
+      "视觉小说": [
+        "视觉小说",
+        "visual novel"
+      ],
+      "文字冒险": [
+        "文字冒险",
+        "text adventure",
+        "interactive fiction"
+      ],
+      "MOBA": [
+        "moba"
+      ],
+      "塔防": [
+        "塔防",
+        "tower defense"
+      ],
+      "放置": [
+        "放置",
+        "idle",
+        "incremental"
+      ],
+      "音乐/节奏": [
+        "音乐",
+        "节奏",
+        "rhythm",
+        "music"
+      ]
+    },
+    "platform_rules": {
+      "PC": [
+        "pc",
+        "steam",
+        "windows",
+        "epic",
+        "gog",
+        "端游",
+        "pc端",
+        "电脑",
+        "电脑端",
+        "客户端"
+      ],
+      "主机": [
+        "ps5",
+        "ps4",
+        "ps",
+        "psn",
+        "playstation",
+        "xbox",
+        "xsx",
+        "xss",
+        "series x",
+        "series s",
+        "nintendo",
+        "switch",
+        "switch 2",
+        "ns",
+        "ns2",
+        "主机",
+        "掌机",
+        "任天堂"
+      ],
+      "手游": [
+        "手游",
+        "手机",
+        "手机端",
+        "移动端",
+        "mobile",
+        "ios",
+        "iphone",
+        "ipad",
+        "android",
+        "app store",
+        "google play",
+        "googleplay",
+        "安卓",
+        "安卓版"
+      ]
+    },
+    "language_rules": {
+      "中文": [
+        "中文",
+        "简体",
+        "繁体",
+        "chinese",
+        "简中",
+        "繁中"
+      ],
+      "英文": [
+        "英文",
+        "英语",
+        "english"
+      ],
+      "日文": [
+        "日文",
+        "日语",
+        "japanese"
+      ],
+      "韩文": [
+        "韩文",
+        "韩语",
+        "korean"
+      ]
+    }
+  },
+  "garble_guard": {
+    "enabled": true,
+    "max_garbled_ratio": 0.03,
+    "drop_on_unfixable": true,
+    "email_fallback_mode": "title_link_only",
+    "report_enabled": true,
+    "max_samples": 20
+  },
+  "dedupe_rules": {
+    "enabled": true,
+    "title_similarity": 70,
+    "desc_similarity": 70,
+    "max_days_diff": 1,
+    "method": "token_set_ratio"
+  },
+  "translation": {
+    "enabled": true,
+    "provider": "argos",
+    "mode": "description_only",
+    "source_lang": "en",
+    "target_lang": "zh",
+    "min_ascii_ratio": 0.4,
+    "max_chars": 1000,
+    "cache_size": 500
+  }
+}

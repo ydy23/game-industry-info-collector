@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h2>执行操作</h2>
+  {% if lock_info %}
+  <div class="banner">
+    当前运行锁：动作 {{ lock_info.action }}，开始 {{ lock_info.started_at or "-" }}，
+    状态 {{ "陈旧锁" if lock_info._stale else "运行中" }}。
+  </div>
+  {% endif %}
+  <form method="post" class="row">
+    <label>分组</label>
+    <select name="group">
+      {% for group in groups %}
+      <option value="{{ group }}" {% if group == selected_group %}selected{% endif %}>{{ group }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" name="action" value="spider" title="如果任务已经在运行，会提示并忽略重复启动">运行采集</button>
+    <button type="submit" name="action" value="stop_spider" title="如果当前没有任务，会提示无需停止">停止采集</button>
+    <button type="submit" name="action" value="dry_send">干跑发送</button>
+    <button type="submit" name="action" value="send_group">按组发送</button>
+    <button type="submit" name="action" value="clear_lock">清除运行锁</button>
+  </form>
+  <div class="progress-wrap">
+    <div class="progress-track">
+      <div class="progress-fill" style="width: {{ progress.percent or 0 }}%;"></div>
+    </div>
+    <div class="muted">
+      {{ progress.phase or "-" }} · {{ progress.percent or 0 }}%
+      {% if progress.group %} · 分组 {{ progress.group }}{% endif %}
+      {% if progress.sites %} · 站点 {{ progress.sites|length }}{% endif %}
+      {% if progress.processed_candidates is not none and progress.total_candidates is not none and progress.total_candidates > 0 %}
+      · {{ progress.processed_candidates }}/{{ progress.total_candidates }}
+      {% endif %}
+      {% if progress.message %} · {{ progress.message }}{% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>测试发送（选中）</h2>
+  <form method="post">
+    <input type="hidden" name="action" value="test_send" />
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th><input type="checkbox" id="select-all-test" /></th>
+            <th>邮箱</th>
+            <th>分组</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in recipients %}
+          <tr>
+            <td><input type="checkbox" name="selected" value="{{ item.email }}" class="test-row" /></td>
+            <td>{{ item.email }}</td>
+            <td>{{ item.groups|join(",") }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <button type="submit">测试发送</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>输出</h2>
+  <pre class="output">{{ output or "暂无输出。" }}</pre>
+</section>
+
+<script>
+  (function () {
+    let submitting = false;
+    const runForm = document.querySelector("section.card form.row");
+    if (runForm) {
+      const progressFill = document.querySelector(".progress-fill");
+      const progressText = document.querySelector(".progress-wrap .muted");
+      const groupSelect = runForm.querySelector("select[name='group']");
+      const actionButtons = Array.from(runForm.querySelectorAll("button[type='submit'][name='action']"));
+      actionButtons.forEach((button) => {
+        button.addEventListener("click", (e) => {
+          if (submitting) {
+            e.preventDefault();
+            return;
+          }
+          if (button.value === "stop_spider") {
+            const ok = window.confirm("确认停止当前采集任务吗？");
+            if (!ok) {
+              e.preventDefault();
+              return;
+            }
+          }
+          const selectedGroup = groupSelect ? groupSelect.value : "";
+          if (progressText) {
+            if (button.value === "spider") {
+              progressText.textContent = selectedGroup
+                ? `starting · 1% · 分组 ${selectedGroup} · 正在提交采集请求...`
+                : "starting · 1% · 正在提交采集请求...";
+            } else if (button.value === "stop_spider") {
+              progressText.textContent = "stopping · 0% · 正在提交停止请求...";
+            }
+          }
+          if (progressFill) {
+            progressFill.style.width = button.value === "spider" ? "1%" : "0%";
+          }
+          if (button.value === "spider") {
+            button.textContent = "提交中...";
+          } else if (button.value === "stop_spider") {
+            button.textContent = "停止中...";
+          }
+          submitting = true;
+          window.setTimeout(() => {
+            actionButtons.forEach((btn) => {
+              btn.disabled = true;
+            });
+          }, 0);
+        });
+      });
+    }
+    const master = document.getElementById("select-all-test");
+    if (master) {
+      const rows = Array.from(document.querySelectorAll(".test-row"));
+      master.addEventListener("change", () => {
+        rows.forEach((cb) => {
+          cb.checked = master.checked;
+        });
+      });
+    }
+    if ({{ 'true' if progress.running else 'false' }}) {
+      setTimeout(() => {
+        window.location.href = "{{ url_for('run_page') }}";
+      }, 6000);
+    }
+  })();
+</script>
+{% endblock %}
